@@ -74,16 +74,22 @@ def _resolve_checkpoint_path() -> Path | None:
             return candidate
 
     search_roots = (
+        WATERMARK_DIR / "weights",
         WEBSITE_DIR / "storage" / "checkpoints",
+        WATERMARK_DIR / "Checkpoint",
         WATERMARK_DIR / "runs",
     )
-    found: list[Path] = []
     for root in search_roots:
         if root.is_dir():
+            found: list[Path] = []
             for ext in ("*.pth", "*.pyt", "*.pt", "*.ckpt"):
-                found.extend(root.rglob(ext))
-    if found:
-        return max(found, key=lambda p: p.stat().st_mtime)
+                found.extend(
+                    path
+                    for path in root.rglob(ext)
+                    if path.name not in {"latest.pyt", "local_training_latest.pyt"}
+                )
+            if found:
+                return max(found, key=lambda p: p.stat().st_mtime)
     return None
 
 

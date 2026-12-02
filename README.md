@@ -141,3 +141,38 @@ Sau đó mở <http://127.0.0.1:5000/>.
 Các thông tin mặc định hiện chỉ phù hợp cho local development. Secret key,
 tài khoản manager và dữ liệu plaintext cần được chuyển sang cơ chế bảo mật
 thích hợp trước khi triển khai.
+
+### Huấn luyện HiDDeN trên Google Colab
+
+Mở `training_colab.ipynb` trong Colab, chọn GPU và chạy lần lượt các cell.
+Notebook clone nhánh `tri`, tải dataset công khai
+`gialinhhhhhh/dataset-nckh-2026-zip` bằng KaggleHub, tìm các thư mục lớp
+`AI/`, `human/`, rồi chia dữ liệu 80/10/10. Nếu đã có dữ liệu giải nén ở
+`data/final/`, có thể tự chia trước bằng lệnh:
+
+```powershell
+python transforms\split_dataset.py
+```
+
+Notebook gọi `watermark/train.py` với watermark 64 bit. Có thể chỉnh epoch,
+batch size và kích thước ảnh trong cell huấn luyện.
+
+Trọng số inference tốt nhất được ghi vào
+`MyDrive/dual-layer-repo-nckhsv2026/watermark/weights/hidden_64bit.pyt`;
+checkpoint có optimizer để tiếp tục train được lưu trong
+`watermark/Checkpoint/colab-training/`. Đẩy mã nguồn mới nhất lên nhánh `tri`
+trước khi chạy notebook. Ứng dụng web tự dò trọng số trong `watermark/weights/`.
+
+### Huấn luyện cục bộ và xuất trọng số
+
+Với dữ liệu đã chia vào `data/train/` và `data/val/`, chạy từ thư mục gốc:
+
+```powershell
+.\.venv\Scripts\python.exe watermark\train.py --data-dir data --epochs 100 --batch-size 16
+```
+
+Script lưu checkpoint có optimizer sau mỗi epoch vào `watermark/Checkpoint/`
+và xuất trọng số inference có validation bit error tốt nhất vào
+`watermark/weights/hidden_64bit.pyt`. Tiếp tục từ checkpoint bằng
+`--resume-from <đường_dẫn_tới_latest.pyt>`. Trọng số trong `watermark/weights/`
+có thể được đưa lên GitHub; checkpoint huấn luyện lớn được giữ riêng.

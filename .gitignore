@@ -27,6 +27,7 @@ data/*
 !data/.gitkeep
 reports/*
 !reports/.gitkeep
+watermark/Checkpoint/
 
 # IDE and OS files
 .idea/

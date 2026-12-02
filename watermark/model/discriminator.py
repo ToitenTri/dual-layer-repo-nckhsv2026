@@ -1,6 +1,6 @@
 import torch.nn as nn
 from options import HiDDenConfiguration
-from model.conv_bn_relu import ConvBNRelu
+from model.conv_bn_relu import ConvBNReLU
 
 class Discriminator(nn.Module):
     """
@@ -9,9 +9,9 @@ class Discriminator(nn.Module):
     def __init__(self, config: HiDDenConfiguration):
         super(Discriminator, self).__init__()
 
-        layers = [ConvBNRelu(3, config.discriminator_channels)]
+        layers = [ConvBNReLU(3, config.discriminator_channels)]
         for _ in range(config.discriminator_blocks-1):
-            layers.append(ConvBNRelu(config.discriminator_channels, config.discriminator_channels))
+            layers.append(ConvBNReLU(config.discriminator_channels, config.discriminator_channels))
 
         layers.append(nn.AdaptiveAvgPool2d(output_size=(1, 1)))
         self.before_linear = nn.Sequential(*layers)

@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 from options import HiDDenConfiguration
-from model.conv_bn_relu import ConvBNRelu
+from model.conv_bn_relu import ConvBNReLU
 
 
 class Encoder(nn.Module):
@@ -16,14 +16,14 @@ class Encoder(nn.Module):
         self.conv_channels = config.encoder_channels
         self.num_blocks = config.encoder_blocks
 
-        layers = [ConvBNRelu(3, self.conv_channels)]
+        layers = [ConvBNReLU(3, self.conv_channels)]
 
         for _ in range(config.encoder_blocks-1):
-            layer = ConvBNRelu(self.conv_channels, self.conv_channels)
+            layer = ConvBNReLU(self.conv_channels, self.conv_channels)
             layers.append(layer)
 
         self.conv_layers = nn.Sequential(*layers)
-        self.after_concat_layer = ConvBNRelu(self.conv_channels + 3 +config.message_length,
+        self.after_concat_layer = ConvBNReLU(self.conv_channels + 3 +config.message_length,
                                              self.conv_channels)
 
         self.final_layer = nn.Conv2d(self.conv_channels, 3, kernel_size=1)
